@@ -1,0 +1,390 @@
+<div class="container">
+  <h1>Détection de Maladies des Plantes</h1>
+  <p class="subtitle">Analyse intelligente par intelligence artificielle</p>
+  
+  <!-- Section upload -->
+  <div class="upload-section">
+    <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden #fileInput>
+    <div class="drop-zone" 
+         [class.drag-over]="isDragOver"
+         (click)="fileInput.click()"
+         (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave($event)"
+         (drop)="onFileDropped($event)">
+      <div class="drop-content">
+        <span class="upload-icon">📁</span>
+        <p><strong>Glissez-déposez votre image ici ou cliquez pour parcourir</strong></p>
+        <small>Formats supportés: JPG, PNG, JPEG • Taille max: 10MB</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aperçu image -->
+  <div *ngIf="previewUrl" class="preview-section">
+    <h3>Aperçu</h3>
+    <div class="preview-container">
+      <img [src]="previewUrl" alt="Aperçu de l'image sélectionnée" class="preview-image">
+      <div class="preview-info">
+        <p><strong>Fichier:</strong> {{selectedFile?.name}}</p>
+        <p><strong>Taille:</strong> {{(selectedFile?.size || 0) / 1024 | number:'1.0-0'}} KB</p>
+        <p><strong>Type:</strong> {{selectedFile?.type}}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sélection type détection -->
+  <div class="detection-type" *ngIf="selectedFile">
+    <h3>Type d'analyse</h3>
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" [(ngModel)]="detectionType" value="plant">
+        <span class="radio-custom"></span>
+        🌿 Classification de Culture
+      </label>
+      <label class="radio-label">
+        <input type="radio" [(ngModel)]="detectionType" value="disease">
+        <span class="radio-custom"></span>
+        🔍 Détection de Maladies (Toutes cultures)
+      </label>
+    </div>
+  </div>
+
+  <!-- Section Classification des Cultures - TOUJOURS VISIBLE -->
+  <div class="classification-info">
+    <h3>🌾 Classification des Cultures Supportées</h3>
+    <p class="section-description">Notre système reconnaît automatiquement ces 3 cultures principales :</p>
+    <div class="crops-grid">
+      <div class="crop-card" [class.active]="detectionType === 'plant'">
+        <div class="crop-icon">🥜</div>
+        <h4>Arachide</h4>
+        <p class="crop-description">Légumineuse oléagineuse, résistante à la sécheresse</p>
+        <div class="crop-details">
+          <span class="detail-tag">Saison: Sèche</span>
+          <span class="detail-tag">Cycle: 4-5 mois</span>
+        </div>
+        <div class="crop-features">
+          <div class="feature">
+            <span class="feature-icon">🌱</span>
+            <span>Semis direct</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">💧</span>
+            <span>Irrigation modérée</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="crop-card" [class.active]="detectionType === 'disease'">
+        <div class="crop-icon">🧅</div>
+        <h4>Oignon</h4>
+        <p class="crop-description">Légume bulbe, sensible aux maladies fongiques et virales</p>
+        <div class="crop-details">
+          <span class="detail-tag">Saison: Tempérée</span>
+          <span class="detail-tag">Cycle: 4-5 mois</span>
+        </div>
+        <div class="crop-features">
+          <div class="feature">
+            <span class="feature-icon">🔄</span>
+            <span>Rotation 3-4 ans</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">💦</span>
+            <span>Arrosage régulier</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="crop-card">
+        <div class="crop-icon">🍚</div>
+        <h4>Riz</h4>
+        <p class="crop-description">Culture céréalière de base, sensible aux conditions hydriques</p>
+        <div class="crop-details">
+          <span class="detail-tag">Saison: Humide</span>
+          <span class="detail-tag">Cycle: 3-6 mois</span>
+        </div>
+        <div class="crop-features">
+          <div class="feature">
+            <span class="feature-icon">🌊</span>
+            <span>Culture inondée</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">🔄</span>
+            <span>Repiquage</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Maladies Détectables - TOUJOURS VISIBLE -->
+  <div class="disease-info">
+    <h3>🔍 Maladies Détectables par Culture</h3>
+    <p class="section-description">Notre IA identifie ces maladies pour chaque culture :</p>
+    
+    <!-- Oignon -->
+    <div class="culture-diseases">
+      <h4>🧅 Maladies de l'Oignon</h4>
+      <div class="diseases-grid">
+        <div class="disease-card">
+          <div class="disease-icon">🍄</div>
+          <h4>Alternaria</h4>
+          <p class="disease-type">Maladie Fongique</p>
+          <p class="disease-description">Maladie fongique causant des taches brunes sur les feuilles</p>
+          <div class="symptoms">
+            <strong>🔍 Symptômes visuels :</strong>
+            <ul>
+              <li>Taches circulaires brunes avec centre clair</li>
+              <li>Feuilles jaunissantes et flétrissement</li>
+              <li>Croissance ralentie de la plante</li>
+              <li>Pourriture possible des bulbes</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="disease-card">
+          <div class="disease-icon">🦠</div>
+          <h4>Virosis</h4>
+          <p class="disease-type">Infection Virale</p>
+          <p class="disease-description">Infection virale affectant le développement de la plante</p>
+          <div class="symptoms">
+            <strong>🔍 Symptômes visuels :</strong>
+            <ul>
+              <li>Mosaïque et marbrures sur les feuilles</li>
+              <li>Déformation et nanisme des plantes</li>
+              <li>Bulbes déformés et de petite taille</li>
+              <li>Stries chlorotiques caractéristiques</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="disease-card healthy">
+          <div class="disease-icon">✅</div>
+          <h4>Oignon sain</h4>
+          <p class="disease-type">État Optimal</p>
+          <p class="disease-description">Oignon en parfaite santé sans signe de maladie</p>
+          <div class="symptoms">
+            <strong>✅ Caractéristiques :</strong>
+            <ul>
+              <li>Feuilles vertes uniformes et dressées</li>
+              <li>Croissance vigoureuse et régulière</li>
+              <li>Bulbes bien formés et de taille uniforme</li>
+              <li>Absence de taches ou décolorations</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arachide -->
+    <div class="culture-diseases">
+      <h4>🥜 Maladies de l'Arachide</h4>
+      <div class="diseases-grid">
+        <div class="disease-card">
+          <div class="disease-icon">🍂</div>
+          <h4>Taches foliaires</h4>
+          <p class="disease-type">Maladie Fongique</p>
+          <p class="disease-description">Maladie fongique causant des taches sur les feuilles d'arachide</p>
+          <div class="symptoms">
+            <strong>🔍 Symptômes visuels :</strong>
+            <ul>
+              <li>Taches brunes circulaires sur feuilles</li>
+              <li>Jaunissement et chute des feuilles</li>
+              <li>Réduction de la photosynthèse</li>
+              <li>Impact sur le rendement</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="disease-card">
+          <div class="disease-icon">🟠</div>
+          <h4>Rouille</h4>
+          <p class="disease-type">Maladie Fongique</p>
+          <p class="disease-description">Rouille de l'arachide affectant le feuillage</p>
+          <div class="symptoms">
+            <strong>🔍 Symptômes visuels :</strong>
+            <ul>
+              <li>Pustules orangées sur la face inférieure des feuilles</li>
+              <li>Défoliation précoce</li>
+              <li>Affaiblissement de la plante</li>
+              <li>Grains de mauvaise qualité</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="disease-card healthy">
+          <div class="disease-icon">✅</div>
+          <h4>Arachide saine</h4>
+          <p class="disease-type">État Optimal</p>
+          <p class="disease-description">Arachide en parfaite santé</p>
+          <div class="symptoms">
+            <strong>✅ Caractéristiques :</strong>
+            <ul>
+              <li>Feuilles vertes vigoureuses</li>
+              <li>Croissance uniforme</li>
+              <li>Gousses bien formées</li>
+              <li>Absence de symptômes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Riz -->
+    <div class="culture-diseases">
+      <h4>🍚 Maladies du Riz</h4>
+      <div class="diseases-grid">
+        <div class="disease-card">
+          <div class="disease-icon">🟤</div>
+          <h4>Taches brunes</h4>
+          <p class="disease-type">Maladie Fongique</p>
+          <p class="disease-description">Helminthosporiose du riz causant des taches brunes</p>
+          <div class="symptoms">
+            <strong>🔍 Symptômes visuels :</strong>
+            <ul>
+              <li>Taches brunes ovales sur les feuilles</li>
+              <li>Pourriture des gaines foliaires</li>
+              <li>Nanisme des plants sévèrement atteints</li>
+              <li>Grains décolorés</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="disease-card">
+          <div class="disease-icon">💨</div>
+          <h4>Blast</h4>
+          <p class="disease-type">Maladie Fongique</p>
+          <p class="disease-description">Pyriculariose du riz, maladie très destructive</p>
+          <div class="symptoms">
+            <strong>🔍 Symptômes visuels :</strong>
+            <ul>
+              <li>Taches en "œil de poisson" sur feuilles</li>
+              <li>Collets pourris (pourriture du collet)</li>
+              <li>Échaudage des panicules</li>
+              <li>Perte totale de rendement</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="disease-card healthy">
+          <div class="disease-icon">✅</div>
+          <h4>Riz sain</h4>
+          <p class="disease-type">État Optimal</p>
+          <p class="disease-description">Riz en parfaite santé</p>
+          <div class="symptoms">
+            <strong>✅ Caractéristiques :</strong>
+            <ul>
+              <li>Plants verts vigoureux</li>
+              <li>Tiges solides et dressées</li>
+              <li>Panicules bien formées</li>
+              <li>Absence de symptômes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bouton détection -->
+  <div class="action-section" *ngIf="selectedFile">
+    <button (click)="onDetect()" [disabled]="loading" class="detect-btn">
+      <span *ngIf="!loading">
+        <span *ngIf="detectionType === 'plant'">🌿 Identifier la Culture</span>
+        <span *ngIf="detectionType === 'disease'">🔍 Analyser les Maladies</span>
+      </span>
+      <span *ngIf="loading">
+        <span class="spinner"></span> Analyse en cours...
+      </span>
+    </button>
+    <p class="analysis-info" *ngIf="!loading">
+      <small>
+        ⏱️ Analyse : 
+        <span *ngIf="detectionType === 'plant'">Identification de culture (Riz, Oignon, Arachide)</span>
+        <span *ngIf="detectionType === 'disease'">Détection de maladies (Toutes cultures)</span>
+      </small>
+    </p>
+  </div>
+
+  <!-- Résultats -->
+  <div *ngIf="detectionResult" class="results-section">
+    <h2>📊 Résultats de l'Analyse</h2>
+    
+    <!-- Résultat principal -->
+    <div class="main-result" [style.border-left-color]="getAlertColor()">
+      <div class="diagnosis-header">
+        <h3>
+          <span class="result-icon">
+            <span *ngIf="detectionType === 'plant'">🌿</span>
+            <span *ngIf="detectionType === 'disease'">🔍</span>
+          </span>
+          <span *ngIf="detectionType === 'plant'">Culture Identifiée : </span>
+          <span *ngIf="detectionType === 'disease'">Diagnostic : </span>
+          <strong>{{ getClassLabel() }}</strong>
+        </h3>
+        <span class="confidence-badge">{{ getConfidence() }}</span>
+      </div>
+      <p class="severity" *ngIf="detectionType === 'disease'">
+        🚨 Niveau de sévérité: <strong>{{ getSeverityLevel() }}</strong>
+      </p>
+      <p class="severity" *ngIf="detectionType === 'plant'">
+        ✅ Type d'analyse: <strong>Classification de Culture</strong>
+      </p>
+    </div>
+
+    <!-- Détails -->
+    <div class="details-section">
+      <h3>📋 Détails de l'Analyse</h3>
+      
+      <!-- État de santé ou Description culture -->
+      <div class="detail-card health-status">
+        <h4>
+          <span *ngIf="detectionType === 'disease'">🩺 État de santé</span>
+          <span *ngIf="detectionType === 'plant'">📖 Description</span>
+        </h4>
+        <p>{{ getHealthStatus() }}</p>
+      </div>
+
+      <!-- Moyens de prévention ou Conseils culture -->
+      <div class="detail-card prevention-methods">
+        <h4>
+          <span *ngIf="detectionType === 'disease'">🛡️ Recommandations</span>
+          <span *ngIf="detectionType === 'plant'">💡 Conseils de culture</span>
+        </h4>
+        <ul>
+          <li *ngFor="let method of getPreventionMethods()">
+            {{ method }}
+          </li>
+        </ul>
+      </div>
+
+      <!-- Probabilités détaillées -->
+      <div class="detail-card probabilities">
+        <h4>📈 Probabilités détaillées</h4>
+        <div class="probability-bars">
+          <div *ngFor="let item of getClassificationResults()" class="probability-item">
+            <span class="label">{{ item.name }}</span>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="item.probability" [style.background-color]="getProbabilityColor(item.probability)"></div>
+            </div>
+            <span class="percentage">{{ item.probability }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="error" class="error-message">
+    <h4>❌ Erreur</h4>
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Boutons d'action -->
+  <div class="action-buttons" *ngIf="selectedFile || detectionResult">
+    <button (click)="clear()" class="clear-btn">
+      🗑️ Effacer tout
+    </button>
+    <button *ngIf="detectionResult" (click)="exportReport()" class="export-btn">
+      📄 Exporter le rapport
+    </button>
+  </div>
+</div>
